@@ -1,0 +1,67 @@
+# ---- Secrets ----
+.env
+.env.*
+!.env.example
+
+# ---- Data (download with data/download.sh; never commit) ----
+data/*
+!data/download.sh
+!data/sample/
+lake/
+*.zip
+*.parquet
+*.duckdb
+*.duckdb.wal
+
+# ---- Spark ----
+spark-warehouse/
+metastore_db/
+derby.log
+checkpoint/
+*.crc
+
+# ---- MLflow (local runs and artifacts) ----
+mlruns/
+mlartifacts/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ---- Model / embedding caches ----
+.cache/
+models_cache/
+hf_cache/
+
+# ---- React UI ----
+ui/node_modules/
+ui/dist/
+ui/.vite/
+npm-debug.log*
+yarn-error.log*
+
+# ---- Docker volume mounts (if bind-mounted locally) ----
+pgdata/
+volumes/
+
+# ---- Logs ----
+*.log
+logs/
+
+# ---- Editor / OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ---- Course materials (instructor's file, not ours to publish) ----
+CSC-483_Final_Project.pdf
+proposal.html
+proposal.pdf
