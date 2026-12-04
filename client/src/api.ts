@@ -53,8 +53,8 @@ export const CONFIGS: { id: Config; label: string; detail: string }[] = [
   { id: "A", label: "Plain LLM", detail: "No data access: the lower bound" },
   { id: "B", label: "Text-to-SQL", detail: "One SQL query, then an answer" },
   { id: "C", label: "ReAct + SQL", detail: "Agent loop with SQL and a calculator" },
-  { id: "D", label: "+ Retrieval", detail: "C plus reference documents (pgvector)" },
-  { id: "E", label: "Full system", detail: "D plus the champion demand forecasts" },
+  { id: "D", label: "SQL + Retrieval", detail: "Agent loop with SQL, a calculator and reference document search" },
+  { id: "E", label: "Full system", detail: "Agent loop with SQL, a calculator, document search and demand forecasts" },
 ];
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {

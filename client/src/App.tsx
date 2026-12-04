@@ -5,6 +5,14 @@ import { Trace } from "./components/Trace";
 
 const HISTORY_TURNS = 6; // earlier turns sent with each question, for follow-ups
 
+// Starting questions; their checked answers are listed in the README.
+const SUGGESTIONS = [
+  "Which 5 departments had the highest revenue in California in 2015?",
+  "What is the SNAP lift for FOODS units in Wisconsin over the whole dataset?",
+  "What was the event effect of the 2016 Super Bowl on total units across all stores?",
+  "What is the forecast demand for HOUSEHOLD at store CA_3 over the next 4 weeks?",
+];
+
 type Message =
   | { id: number; role: "user"; text: string; config: Config }
   | { id: number; role: "assistant"; response: AskResponse }
@@ -112,21 +120,32 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <div>
-          <h1>Retail Sales Agent</h1>
-          <p className="subtitle">Walmart M5 data · 10 stores in CA, TX and WI · 3,049 items</p>
+        <div className="container">
+          <div className="brand">
+            <span className="brand-mark" aria-hidden="true">M5</span>
+            <div>
+              <h1>Retail Sales Agent</h1>
+              <p className="subtitle">M5 sales data · 10 stores in CA, TX and WI · 3,049 items</p>
+            </div>
+          </div>
+          <HealthStatus health={health} error={healthError} />
         </div>
-        <HealthStatus health={health} error={healthError} />
       </header>
 
       <main className="thread" aria-live="polite">
+        <div className="container">
         {messages.length === 0 && (
           <div className="empty">
+            <h2>Ask about sales, stores, events or forecasts</h2>
             <p>
-              Ask about sales, stores, departments, events or demand forecasts.
+              Answers come with the data behind them and the steps the agent took.
               {lake && <> Sales data runs from 2011-01-29 to {lake.data_end}.</>}
             </p>
-            <p className="hint">Answers come with the data behind them and the steps the agent took.</p>
+            <div className="suggestions">
+              {SUGGESTIONS.map((q) => (
+                <button key={q} type="button" className="suggestion" onClick={() => setDraft(q)}>{q}</button>
+              ))}
+            </div>
           </div>
         )}
         {messages.map((m) =>
@@ -148,9 +167,11 @@ export default function App() {
           </div>
         )}
         <div ref={endRef} />
+        </div>
       </main>
 
       <footer className="composer">
+        <div className="container">
         <div className="config-picker" role="radiogroup" aria-label="Agent configuration">
           {CONFIGS.map((c) => (
             <button key={c.id} role="radio" aria-checked={config === c.id} title={c.detail}
@@ -174,6 +195,7 @@ export default function App() {
           />
           <button type="submit" className="send" disabled={!draft.trim() || busySince !== null}>Ask</button>
         </form>
+        </div>
       </footer>
     </div>
   );
