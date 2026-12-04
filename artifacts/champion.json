@@ -1,0 +1,131 @@
+{
+  "description": "Demand forecasts from the champion Spark MLlib model, shipped so the system runs without training. spark/seed_forecasts.py copies them into data/lake/forecasts/ when no forecasts exist there yet.",
+  "forecasts": {
+    "file": "artifacts/forecasts/run_id=2064a06a53b446debb48ff2632a328e8/part-00000.zstd.parquet",
+    "sha256": "3d973c0e64e146b20a4cfa937b7811dbed8f3fb106e18e2d9c3af955533ed185",
+    "bytes": 1645495,
+    "rows": 853720,
+    "series": 30490,
+    "days": 28,
+    "from": "2016-05-23",
+    "to": "2016-06-19",
+    "columns": [
+      "item_id",
+      "store_id",
+      "date",
+      "model",
+      "predicted_units"
+    ],
+    "total_predicted_units": 1270531.17
+  },
+  "model": {
+    "name": "Gradient-Boosted Trees (Hyperopt)",
+    "library": "Spark MLlib 4.3.0 (GBTRegressor in a Pipeline)",
+    "mlflow_registered_model": "demand_forecaster",
+    "mlflow_version": 1,
+    "mlflow_alias": "champion",
+    "mlflow_run_id": "2064a06a53b446debb48ff2632a328e8",
+    "params": {
+      "maxDepth": "7",
+      "maxIter": "90",
+      "minInstancesPerNode": "9",
+      "stepSize": "0.29792604038779286",
+      "subsamplingRate": "0.8495392973707541"
+    },
+    "refit_on": "train + valid + test (d_1521-d_1941) before forecasting",
+    "selected_by": "lowest validation WRMSSE among all models (the test set was never used for selection)"
+  },
+  "data": {
+    "source": "M5 Forecasting (Zenodo doi:10.5281/zenodo.12636070, md5 86f57416a314197f40a17cc6fc60cbb4)",
+    "data_fingerprint": "135cc47d316f",
+    "train_days": 365,
+    "horizon_days": 28,
+    "splits": {
+      "train": "d_1521-d_1885",
+      "valid": "d_1886-d_1913",
+      "test": "d_1914-d_1941",
+      "future": "d_1942-d_1969"
+    }
+  },
+  "scores": {
+    "valid_wrmsse": 0.566,
+    "test_wrmsse": 0.6315,
+    "test_rmse": 2.3603,
+    "test_mae": 1.1004,
+    "valid_wrmsse_by_level": {
+      "total": 0.3306,
+      "state": 0.382,
+      "store": 0.4792,
+      "cat": 0.3711,
+      "dept": 0.4466,
+      "state_cat": 0.4464,
+      "state_dept": 0.5205,
+      "store_cat": 0.5575,
+      "store_dept": 0.6223,
+      "item": 0.8815,
+      "item_state": 0.8811,
+      "item_store": 0.8732
+    },
+    "test_wrmsse_by_level": {
+      "total": 0.4408,
+      "state": 0.46,
+      "store": 0.5674,
+      "cat": 0.4806,
+      "dept": 0.5491,
+      "state_cat": 0.5123,
+      "state_dept": 0.579,
+      "store_cat": 0.615,
+      "store_dept": 0.6851,
+      "item": 0.9116,
+      "item_state": 0.8931,
+      "item_store": 0.8835
+    }
+  },
+  "all_models": [
+    {
+      "model": "Seasonal naive",
+      "valid_wrmsse": 0.9228,
+      "test_wrmsse": 0.8697,
+      "test_rmse": 2.6769,
+      "test_mae": 1.244,
+      "fit_seconds": 0.0
+    },
+    {
+      "model": "Linear Regression",
+      "valid_wrmsse": 0.6988,
+      "test_wrmsse": 0.7189,
+      "test_rmse": 2.2424,
+      "test_mae": 1.0924,
+      "fit_seconds": 71.0
+    },
+    {
+      "model": "Random Forest",
+      "valid_wrmsse": 0.7107,
+      "test_wrmsse": 0.7478,
+      "test_rmse": 2.2948,
+      "test_mae": 1.0904,
+      "fit_seconds": 455.5
+    },
+    {
+      "model": "Gradient-Boosted Trees",
+      "valid_wrmsse": 0.5738,
+      "test_wrmsse": 0.6262,
+      "test_rmse": 2.2976,
+      "test_mae": 1.0968,
+      "fit_seconds": 1015.7
+    },
+    {
+      "model": "Gradient-Boosted Trees (Hyperopt)",
+      "valid_wrmsse": 0.566,
+      "test_wrmsse": 0.6315,
+      "test_rmse": 2.3603,
+      "test_mae": 1.1004,
+      "fit_seconds": 1747.5
+    }
+  ],
+  "trained": {
+    "on": "2026-12-03, 10-core Mac, local Spark, 8 GB driver",
+    "total_seconds": 7392,
+    "hyperopt": "TPE, 15 trials on a 10% sample of the training rows"
+  }
+}

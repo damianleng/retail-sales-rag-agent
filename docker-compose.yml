@@ -1,0 +1,119 @@
+# Retail Sales RAG Agent: Spark ETL + features, MLflow, Postgres + pgvector, the agent API and
+# the React client. Model training (spark/train.py) runs natively; see the README.
+#
+#   cp .env.example .env      # add ANTHROPIC_API_KEY
+#   docker compose up --build
+#
+# Pipeline: spark-etl (download M5 + build ./data/lake + seed the shipped champion forecasts
+# from ./artifacts) -> spark-features (./data/features, logged to MLflow). Each step skips
+# itself when its output is already current, so no training is needed to use the system.
+# Rebuild on purpose:
+#   FORCE_ETL=1 docker compose run --rm spark-etl
+#   FORCE_FEATURES=1 docker compose run --rm spark-features
+# App: http://localhost:3000   MLflow UI: http://localhost:5001
+
+name: retail-sales-rag-agent
+
+x-spark: &spark                   # shared by every Spark job; only spark-etl builds the image
+  image: retail-sales-rag-agent-spark
+  pull_policy: never                # local image, never on a registry
+  volumes:
+    - ./data:/data                  # raw CSVs, Parquet lake, feature table
+  mem_limit: 6g
+  restart: "no"                     # one-off jobs, not servers
+
+services:
+  spark-etl:
+    <<: *spark
+    build: ./spark
+    # download M5 -> build the lake -> copy the shipped champion forecasts in (only if none exist)
+    command: ["sh", "-c", "python download.py && python etl.py && python seed_forecasts.py"]
+    volumes:
+      - ./data:/data
+      - ./artifacts:/artifacts:ro     # shipped champion forecasts (see artifacts/champion.json)
+    environment:
+      SPARK_DRIVER_MEMORY: ${SPARK_DRIVER_MEMORY:-4g}
+      FORCE_ETL: ${FORCE_ETL:-0}
+      ARTIFACTS_DIR: /artifacts
+
+  spark-features:
+    <<: *spark
+    command: ["python", "features.py"]
+    environment:
+      SPARK_DRIVER_MEMORY: ${SPARK_DRIVER_MEMORY:-4g}
+      FEATURES_DIR: /data/features
+      TRAIN_DAYS: ${TRAIN_DAYS:-365}
+      FORCE_FEATURES: ${FORCE_FEATURES:-0}
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    depends_on:
+      spark-etl:
+        condition: service_completed_successfully
+      mlflow:
+        condition: service_healthy
+
+  db:
+    image: pgvector/pgvector:0.8.6-pg16   # Postgres 16 + pgvector 0.8.6
+    shm_size: 1g   # Docker's 64 MB default is too small for parallel queries and VACUUM on large tables
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sales}
+      POSTGRES_USER: ${POSTGRES_USER:-sales}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sales}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro   # runs on first start only
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5434}:5432"           # localhost only, for debugging
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  mlflow:
+    build: ./mlflow
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sales}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sales}
+    volumes:
+      - mlartifacts:/mlartifacts    # models and reports; runs and registry are in Postgres
+    ports:
+      - "127.0.0.1:${MLFLOW_HOST_PORT:-5001}:5000"             # UI; 5000 is taken by macOS AirPlay
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  agent-api:
+    build: ./agent
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SKIP_DOTENV: "1"              # variables come from Compose, not a .env inside the image
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      LAKE_DIR: /lake
+      MLFLOW_TRACKING_URI: http://mlflow:5000   # picks the @champion model's forecasts
+    volumes:
+      - ./data/lake:/lake:ro        # read-only: the agent can never change the data
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      spark-etl:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  client:
+    build: ./client
+    ports:
+      - "127.0.0.1:${CLIENT_HOST_PORT:-3000}:80"   # nginx: the built React app + /api -> agent-api
+    depends_on:
+      - agent-api                   # nginx resolves the agent per request, so it need not be healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  mlartifacts:

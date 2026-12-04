@@ -1,0 +1,192 @@
+{
+  "cores_available": 10,
+  "memory": "8g",
+  "grid": "default",
+  "results": [
+    {
+      "states": [
+        "WI"
+      ],
+      "cores": 10,
+      "fact_rows": 13979388,
+      "feature_rows": 4101148,
+      "etl_seconds": 39.1,
+      "features_seconds": 21.6,
+      "total_seconds": 60.7,
+      "wall_seconds": 61.4,
+      "etl_stages": {
+        "start spark": 2.7,
+        "read raw csv": 0.7,
+        "write dimensions": 2.4,
+        "reshape, join and write fact_sales": 16.3,
+        "write aggregates": 8.1,
+        "data-quality checks": 8.9
+      },
+      "features_stages": {
+        "start spark": 2.2,
+        "build and write features": 14.3,
+        "check features": 3.1
+      },
+      "fact_rows_per_s": 357529
+    },
+    {
+      "states": [
+        "TX",
+        "WI"
+      ],
+      "cores": 10,
+      "fact_rows": 28322391,
+      "feature_rows": 8201615,
+      "etl_seconds": 53.5,
+      "features_seconds": 32.8,
+      "total_seconds": 86.3,
+      "wall_seconds": 86.7,
+      "etl_stages": {
+        "start spark": 2.2,
+        "read raw csv": 0.6,
+        "write dimensions": 2.2,
+        "reshape, join and write fact_sales": 21.6,
+        "write aggregates": 11.7,
+        "data-quality checks": 15.1
+      },
+      "features_stages": {
+        "start spark": 2.4,
+        "build and write features": 24.0,
+        "check features": 4.3
+      },
+      "fact_rows_per_s": 529390
+    },
+    {
+      "states": [
+        "CA",
+        "TX",
+        "WI"
+      ],
+      "cores": 10,
+      "fact_rows": 46881677,
+      "feature_rows": 13645467,
+      "etl_seconds": 100.2,
+      "features_seconds": 55.8,
+      "total_seconds": 156.0,
+      "wall_seconds": 156.5,
+      "etl_stages": {
+        "start spark": 2.1,
+        "read raw csv": 0.6,
+        "write dimensions": 2.5,
+        "reshape, join and write fact_sales": 37.3,
+        "write aggregates": 18.0,
+        "data-quality checks": 39.7
+      },
+      "features_stages": {
+        "start spark": 3.0,
+        "build and write features": 42.8,
+        "check features": 8.0
+      },
+      "fact_rows_per_s": 467881
+    },
+    {
+      "states": [
+        "WI"
+      ],
+      "cores": 1,
+      "fact_rows": 13979388,
+      "feature_rows": 4101148,
+      "etl_seconds": 54.8,
+      "features_seconds": 36.6,
+      "total_seconds": 91.4,
+      "wall_seconds": 92.1,
+      "etl_stages": {
+        "start spark": 2.4,
+        "read raw csv": 0.7,
+        "write dimensions": 3.0,
+        "reshape, join and write fact_sales": 26.0,
+        "write aggregates": 8.0,
+        "data-quality checks": 14.6
+      },
+      "features_stages": {
+        "start spark": 2.3,
+        "build and write features": 28.8,
+        "check features": 3.6
+      },
+      "fact_rows_per_s": 255098
+    },
+    {
+      "states": [
+        "WI"
+      ],
+      "cores": 2,
+      "fact_rows": 13979388,
+      "feature_rows": 4101148,
+      "etl_seconds": 50.4,
+      "features_seconds": 31.4,
+      "total_seconds": 81.8,
+      "wall_seconds": 82.2,
+      "etl_stages": {
+        "start spark": 2.2,
+        "read raw csv": 0.7,
+        "write dimensions": 2.7,
+        "reshape, join and write fact_sales": 22.2,
+        "write aggregates": 8.4,
+        "data-quality checks": 14.1
+      },
+      "features_stages": {
+        "start spark": 2.7,
+        "build and write features": 22.9,
+        "check features": 3.3
+      },
+      "fact_rows_per_s": 277369
+    },
+    {
+      "states": [
+        "WI"
+      ],
+      "cores": 4,
+      "fact_rows": 13979388,
+      "feature_rows": 4101148,
+      "etl_seconds": 45.3,
+      "features_seconds": 26.8,
+      "total_seconds": 72.1,
+      "wall_seconds": 72.6,
+      "etl_stages": {
+        "start spark": 2.2,
+        "read raw csv": 0.8,
+        "write dimensions": 2.8,
+        "reshape, join and write fact_sales": 19.7,
+        "write aggregates": 8.1,
+        "data-quality checks": 11.7
+      },
+      "features_stages": {
+        "start spark": 2.6,
+        "build and write features": 18.6,
+        "check features": 3.8
+      },
+      "fact_rows_per_s": 308596
+    },
+    {
+      "states": [
+        "WI"
+      ],
+      "cores": 8,
+      "fact_rows": 13979388,
+      "feature_rows": 4101148,
+      "etl_seconds": 41.7,
+      "features_seconds": 25.5,
+      "total_seconds": 67.2,
+      "wall_seconds": 68.0,
+      "etl_stages": {
+        "start spark": 2.3,
+        "read raw csv": 0.7,
+        "write dimensions": 2.9,
+        "reshape, join and write fact_sales": 16.3,
+        "write aggregates": 9.3,
+        "data-quality checks": 10.3
+      },
+      "features_stages": {
+        "start spark": 3.1,
+        "build and write features": 16.5,
+        "check features": 3.8
+      },
+      "fact_rows_per_s": 335237
+    }
+  ]
+}

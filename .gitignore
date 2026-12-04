@@ -10,6 +10,8 @@ data/*
 lake/
 *.zip
 *.parquet
+# the shipped champion forecasts (1.6 MB) are part of the repo
+!artifacts/forecasts/**/*.parquet
 *.duckdb
 *.duckdb.wal
 
@@ -41,9 +43,9 @@ models_cache/
 hf_cache/
 
 # ---- React UI ----
-ui/node_modules/
-ui/dist/
-ui/.vite/
+client/node_modules/
+client/dist/
+client/.vite/
 npm-debug.log*
 yarn-error.log*
 
@@ -63,5 +65,7 @@ Thumbs.db
 
 # ---- Course materials (instructor's file, not ours to publish) ----
 CSC-483_Final_Project.pdf
-proposal.html
-proposal.pdf
+# benchmark scratch output
+bench/.work/
+
+report/

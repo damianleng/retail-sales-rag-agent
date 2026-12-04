@@ -1,0 +1,879 @@
+{
+  "documents": 228,
+  "k": 4,
+  "passes": {
+    "open": {
+      "overall": {
+        "n": 30,
+        "hit_at_1": 0.767,
+        "recall_at_4": 0.967,
+        "mrr_at_4": 0.861,
+        "median_ms": 31.8
+      },
+      "by_doc_type": {
+        "dataset": {
+          "n": 3,
+          "hit_at_1": 0.333,
+          "recall_at_4": 1.0,
+          "mrr_at_4": 0.611,
+          "median_ms": 29.2
+        },
+        "event": {
+          "n": 9,
+          "hit_at_1": 0.889,
+          "recall_at_4": 1.0,
+          "mrr_at_4": 0.944,
+          "median_ms": 34.1
+        },
+        "metric": {
+          "n": 8,
+          "hit_at_1": 0.75,
+          "recall_at_4": 0.875,
+          "mrr_at_4": 0.812,
+          "median_ms": 32.0
+        },
+        "schema": {
+          "n": 7,
+          "hit_at_1": 0.714,
+          "recall_at_4": 1.0,
+          "mrr_at_4": 0.857,
+          "median_ms": 29.9
+        },
+        "summary": {
+          "n": 3,
+          "hit_at_1": 1.0,
+          "recall_at_4": 1.0,
+          "mrr_at_4": 1.0,
+          "median_ms": 67.7
+        }
+      },
+      "cases": [
+        {
+          "query": "How is the increase in sales on food stamp benefit days calculated?",
+          "expected": "SNAP lift",
+          "doc_type": "metric",
+          "rank": 1,
+          "top": [
+            "SNAP lift",
+            "dim_calendar",
+            "Coverage",
+            "fact_sales"
+          ],
+          "ms": 26.8
+        },
+        {
+          "query": "How do I compare a period with the same period one year earlier?",
+          "expected": "Year-over-year (YoY) change",
+          "doc_type": "metric",
+          "rank": 1,
+          "top": [
+            "Year-over-year (YoY) change",
+            "Event effect",
+            "Price change",
+            "Event: NewYear"
+          ],
+          "ms": 31.4
+        },
+        {
+          "query": "How do you measure how much a holiday changed demand?",
+          "expected": "Event effect",
+          "doc_type": "metric",
+          "rank": null,
+          "top": [
+            "Price change",
+            "Year-over-year (YoY) change",
+            "Caveats",
+            "fact_sales"
+          ],
+          "ms": 43.8
+        },
+        {
+          "query": "When someone says sales, do they mean units or dollars?",
+          "expected": "Revenue",
+          "doc_type": "metric",
+          "rank": 1,
+          "top": [
+            "Revenue",
+            "fact_sales",
+            "Caveats",
+            "Average daily units"
+          ],
+          "ms": 36.2
+        },
+        {
+          "query": "How should I compare two periods that have a different number of days?",
+          "expected": "Average daily units",
+          "doc_type": "metric",
+          "rank": 2,
+          "top": [
+            "Year-over-year (YoY) change",
+            "Average daily units",
+            "Event effect",
+            "dim_calendar"
+          ],
+          "ms": 31.0
+        },
+        {
+          "query": "How do I get a store's portion of its state's total?",
+          "expected": "Share",
+          "doc_type": "metric",
+          "rank": 1,
+          "top": [
+            "Share",
+            "dim_store",
+            "agg_store_dept_daily",
+            "WI_1 FOODS 2016 summary"
+          ],
+          "ms": 29.4
+        },
+        {
+          "query": "How much did an item's shelf price go up from one week to the next?",
+          "expected": "Price change",
+          "doc_type": "metric",
+          "rank": 1,
+          "top": [
+            "Price change",
+            "fact_sales",
+            "Caveats",
+            "agg_state_cat_weekly"
+          ],
+          "ms": 32.6
+        },
+        {
+          "query": "What do RMSE and MAE mean for the demand forecasts?",
+          "expected": "Forecast accuracy terms",
+          "doc_type": "metric",
+          "rank": 1,
+          "top": [
+            "Forecast accuracy terms",
+            "Source",
+            "Revenue",
+            "forecasts"
+          ],
+          "ms": 33.9
+        },
+        {
+          "query": "Where does this data come from and what license is it under?",
+          "expected": "Source",
+          "doc_type": "dataset",
+          "rank": 3,
+          "top": [
+            "dim_item",
+            "fact_sales",
+            "Source",
+            "Caveats"
+          ],
+          "ms": 29.2
+        },
+        {
+          "query": "How many stores and products are covered, and over which dates?",
+          "expected": "Coverage",
+          "doc_type": "dataset",
+          "rank": 1,
+          "top": [
+            "Coverage",
+            "Caveats",
+            "dim_store",
+            "dim_calendar"
+          ],
+          "ms": 31.4
+        },
+        {
+          "query": "Can I see product names or profit margins?",
+          "expected": "Caveats",
+          "doc_type": "dataset",
+          "rank": 2,
+          "top": [
+            "Share",
+            "Caveats",
+            "fact_sales",
+            "CA_2 FOODS 2016 summary"
+          ],
+          "ms": 28.4
+        },
+        {
+          "query": "Which table has weekly totals by state and category?",
+          "expected": "agg_state_cat_weekly",
+          "doc_type": "schema",
+          "rank": 1,
+          "top": [
+            "agg_state_cat_weekly",
+            "agg_store_dept_daily",
+            "dim_calendar",
+            "Coverage"
+          ],
+          "ms": 29.9
+        },
+        {
+          "query": "Which table has daily revenue per store and department?",
+          "expected": "agg_store_dept_daily",
+          "doc_type": "schema",
+          "rank": 2,
+          "top": [
+            "fact_sales",
+            "agg_store_dept_daily",
+            "Caveats",
+            "TX_1 FOODS 2014 summary"
+          ],
+          "ms": 25.2
+        },
+        {
+          "query": "Where are the holidays and the SNAP flags stored?",
+          "expected": "dim_calendar",
+          "doc_type": "schema",
+          "rank": 1,
+          "top": [
+            "dim_calendar",
+            "agg_store_dept_daily",
+            "SNAP lift",
+            "Caveats"
+          ],
+          "ms": 38.7
+        },
+        {
+          "query": "Which table maps each item to its department and category?",
+          "expected": "dim_item",
+          "doc_type": "schema",
+          "rank": 1,
+          "top": [
+            "dim_item",
+            "agg_store_dept_daily",
+            "fact_sales",
+            "agg_state_cat_weekly"
+          ],
+          "ms": 32.2
+        },
+        {
+          "query": "Which state is each store located in?",
+          "expected": "dim_store",
+          "doc_type": "schema",
+          "rank": 2,
+          "top": [
+            "Coverage",
+            "dim_store",
+            "Caveats",
+            "agg_store_dept_daily"
+          ],
+          "ms": 28.5
+        },
+        {
+          "query": "Where are the daily units and prices for each item?",
+          "expected": "fact_sales",
+          "doc_type": "schema",
+          "rank": 1,
+          "top": [
+            "fact_sales",
+            "Average daily units",
+            "Coverage",
+            "Caveats"
+          ],
+          "ms": 33.8
+        },
+        {
+          "query": "Which table holds the predicted units for future days?",
+          "expected": "forecasts",
+          "doc_type": "schema",
+          "rank": 1,
+          "top": [
+            "forecasts",
+            "fact_sales",
+            "Source",
+            "dim_calendar"
+          ],
+          "ms": 28.1
+        },
+        {
+          "query": "When was the Super Bowl played in 2014?",
+          "expected": "Event: SuperBowl",
+          "doc_type": "event",
+          "rank": 1,
+          "top": [
+            "Event: SuperBowl",
+            "Event: NBAFinalsStart",
+            "Event: NewYear",
+            "Event: StPatricksDay"
+          ],
+          "ms": 26.1
+        },
+        {
+          "query": "What dates was Thanksgiving?",
+          "expected": "Event: Thanksgiving",
+          "doc_type": "event",
+          "rank": 1,
+          "top": [
+            "Event: Thanksgiving",
+            "Event: Christmas",
+            "Event: IndependenceDay",
+            "Event: Easter"
+          ],
+          "ms": 26.0
+        },
+        {
+          "query": "When was Easter in 2015?",
+          "expected": "Event: Easter",
+          "doc_type": "event",
+          "rank": 1,
+          "top": [
+            "Event: Easter",
+            "Event: Christmas",
+            "Event: LentWeek2",
+            "Event: LentStart"
+          ],
+          "ms": 34.1
+        },
+        {
+          "query": "When does Ramadan begin each year?",
+          "expected": "Event: Ramadan starts",
+          "doc_type": "event",
+          "rank": 1,
+          "top": [
+            "Event: Ramadan starts",
+            "Event: Chanukah End",
+            "Year-over-year (YoY) change",
+            "Event: Eid al-Fitr"
+          ],
+          "ms": 36.8
+        },
+        {
+          "query": "Which days were the Fourth of July?",
+          "expected": "Event: IndependenceDay",
+          "doc_type": "event",
+          "rank": 1,
+          "top": [
+            "Event: IndependenceDay",
+            "Event: PresidentsDay",
+            "Event: MemorialDay",
+            "Event: Thanksgiving"
+          ],
+          "ms": 27.3
+        },
+        {
+          "query": "When was Labor Day in 2013?",
+          "expected": "Event: LaborDay",
+          "doc_type": "event",
+          "rank": 1,
+          "top": [
+            "Event: LaborDay",
+            "Event: PresidentsDay",
+            "Event: ColumbusDay",
+            "Event: Father's day"
+          ],
+          "ms": 25.6
+        },
+        {
+          "query": "What date was Mother's Day in 2016?",
+          "expected": "Event: Mother's day",
+          "doc_type": "event",
+          "rank": 1,
+          "top": [
+            "Event: Mother's day",
+            "Event: Father's day",
+            "dim_calendar",
+            "Event: Thanksgiving"
+          ],
+          "ms": 36.7
+        },
+        {
+          "query": "When did the NBA Finals start in 2015?",
+          "expected": "Event: NBAFinalsStart",
+          "doc_type": "event",
+          "rank": 2,
+          "top": [
+            "Event: NBAFinalsEnd",
+            "Event: NBAFinalsStart",
+            "Event: SuperBowl",
+            "Event: Chanukah End"
+          ],
+          "ms": 72.7
+        },
+        {
+          "query": "Is Cinco de Mayo in the calendar?",
+          "expected": "Event: Cinco De Mayo",
+          "doc_type": "event",
+          "rank": 1,
+          "top": [
+            "Event: Cinco De Mayo",
+            "Event: StPatricksDay",
+            "Event: Easter",
+            "Event: NewYear"
+          ],
+          "ms": 146.1
+        },
+        {
+          "query": "How much FOODS revenue did store CA_3 make in 2015?",
+          "expected": "CA_3 FOODS 2015 summary",
+          "doc_type": "summary",
+          "rank": 1,
+          "top": [
+            "CA_3 FOODS 2015 summary",
+            "CA_3 FOODS 2016 summary",
+            "CA_3 FOODS 2014 summary",
+            "CA_4 FOODS 2015 summary"
+          ],
+          "ms": 75.0
+        },
+        {
+          "query": "How many hobby units did TX_2 sell in 2013?",
+          "expected": "TX_2 HOBBIES 2013 summary",
+          "doc_type": "summary",
+          "rank": 1,
+          "top": [
+            "TX_2 HOBBIES 2013 summary",
+            "TX_2 HOBBIES 2014 summary",
+            "TX_2 HOBBIES 2012 summary",
+            "TX_2 HOBBIES 2015 summary"
+          ],
+          "ms": 52.2
+        },
+        {
+          "query": "What were WI_1's household sales in 2016?",
+          "expected": "WI_1 HOUSEHOLD 2016 summary",
+          "doc_type": "summary",
+          "rank": 1,
+          "top": [
+            "WI_1 HOUSEHOLD 2016 summary",
+            "WI_2 HOUSEHOLD 2016 summary",
+            "WI_1 HOUSEHOLD 2015 summary",
+            "WI_3 HOUSEHOLD 2016 summary"
+          ],
+          "ms": 67.7
+        }
+      ]
+    },
+    "filtered": {
+      "overall": {
+        "n": 30,
+        "hit_at_1": 0.867,
+        "recall_at_4": 0.967,
+        "mrr_at_4": 0.917,
+        "median_ms": 30.1
+      },
+      "by_doc_type": {
+        "dataset": {
+          "n": 3,
+          "hit_at_1": 1.0,
+          "recall_at_4": 1.0,
+          "mrr_at_4": 1.0,
+          "median_ms": 34.8
+        },
+        "event": {
+          "n": 9,
+          "hit_at_1": 0.889,
+          "recall_at_4": 1.0,
+          "mrr_at_4": 0.944,
+          "median_ms": 26.5
+        },
+        "metric": {
+          "n": 8,
+          "hit_at_1": 0.75,
+          "recall_at_4": 0.875,
+          "mrr_at_4": 0.812,
+          "median_ms": 45.8
+        },
+        "schema": {
+          "n": 7,
+          "hit_at_1": 0.857,
+          "recall_at_4": 1.0,
+          "mrr_at_4": 0.929,
+          "median_ms": 24.2
+        },
+        "summary": {
+          "n": 3,
+          "hit_at_1": 1.0,
+          "recall_at_4": 1.0,
+          "mrr_at_4": 1.0,
+          "median_ms": 30.6
+        }
+      },
+      "cases": [
+        {
+          "query": "How is the increase in sales on food stamp benefit days calculated?",
+          "expected": "SNAP lift",
+          "doc_type": "metric",
+          "rank": 1,
+          "top": [
+            "SNAP lift",
+            "Price change",
+            "Event effect",
+            "Share"
+          ],
+          "ms": 62.4
+        },
+        {
+          "query": "How do I compare a period with the same period one year earlier?",
+          "expected": "Year-over-year (YoY) change",
+          "doc_type": "metric",
+          "rank": 1,
+          "top": [
+            "Year-over-year (YoY) change",
+            "Event effect",
+            "Price change",
+            "Average daily units"
+          ],
+          "ms": 45.9
+        },
+        {
+          "query": "How do you measure how much a holiday changed demand?",
+          "expected": "Event effect",
+          "doc_type": "metric",
+          "rank": null,
+          "top": [
+            "Price change",
+            "Year-over-year (YoY) change",
+            "Share",
+            "Revenue"
+          ],
+          "ms": 47.2
+        },
+        {
+          "query": "When someone says sales, do they mean units or dollars?",
+          "expected": "Revenue",
+          "doc_type": "metric",
+          "rank": 1,
+          "top": [
+            "Revenue",
+            "Average daily units",
+            "Share",
+            "Price change"
+          ],
+          "ms": 45.8
+        },
+        {
+          "query": "How should I compare two periods that have a different number of days?",
+          "expected": "Average daily units",
+          "doc_type": "metric",
+          "rank": 2,
+          "top": [
+            "Year-over-year (YoY) change",
+            "Average daily units",
+            "Event effect",
+            "Price change"
+          ],
+          "ms": 61.9
+        },
+        {
+          "query": "How do I get a store's portion of its state's total?",
+          "expected": "Share",
+          "doc_type": "metric",
+          "rank": 1,
+          "top": [
+            "Share",
+            "Revenue",
+            "SNAP lift",
+            "Price change"
+          ],
+          "ms": 41.9
+        },
+        {
+          "query": "How much did an item's shelf price go up from one week to the next?",
+          "expected": "Price change",
+          "doc_type": "metric",
+          "rank": 1,
+          "top": [
+            "Price change",
+            "Share",
+            "Event effect",
+            "SNAP lift"
+          ],
+          "ms": 39.4
+        },
+        {
+          "query": "What do RMSE and MAE mean for the demand forecasts?",
+          "expected": "Forecast accuracy terms",
+          "doc_type": "metric",
+          "rank": 1,
+          "top": [
+            "Forecast accuracy terms",
+            "Revenue",
+            "Share",
+            "Year-over-year (YoY) change"
+          ],
+          "ms": 38.7
+        },
+        {
+          "query": "Where does this data come from and what license is it under?",
+          "expected": "Source",
+          "doc_type": "dataset",
+          "rank": 1,
+          "top": [
+            "Source",
+            "Caveats",
+            "Coverage"
+          ],
+          "ms": 34.8
+        },
+        {
+          "query": "How many stores and products are covered, and over which dates?",
+          "expected": "Coverage",
+          "doc_type": "dataset",
+          "rank": 1,
+          "top": [
+            "Coverage",
+            "Caveats",
+            "Source"
+          ],
+          "ms": 34.0
+        },
+        {
+          "query": "Can I see product names or profit margins?",
+          "expected": "Caveats",
+          "doc_type": "dataset",
+          "rank": 1,
+          "top": [
+            "Caveats",
+            "Source",
+            "Coverage"
+          ],
+          "ms": 36.7
+        },
+        {
+          "query": "Which table has weekly totals by state and category?",
+          "expected": "agg_state_cat_weekly",
+          "doc_type": "schema",
+          "rank": 1,
+          "top": [
+            "agg_state_cat_weekly",
+            "agg_store_dept_daily",
+            "dim_calendar",
+            "fact_sales"
+          ],
+          "ms": 28.3
+        },
+        {
+          "query": "Which table has daily revenue per store and department?",
+          "expected": "agg_store_dept_daily",
+          "doc_type": "schema",
+          "rank": 2,
+          "top": [
+            "fact_sales",
+            "agg_store_dept_daily",
+            "agg_state_cat_weekly",
+            "dim_item"
+          ],
+          "ms": 22.2
+        },
+        {
+          "query": "Where are the holidays and the SNAP flags stored?",
+          "expected": "dim_calendar",
+          "doc_type": "schema",
+          "rank": 1,
+          "top": [
+            "dim_calendar",
+            "agg_store_dept_daily",
+            "dim_store",
+            "agg_state_cat_weekly"
+          ],
+          "ms": 21.0
+        },
+        {
+          "query": "Which table maps each item to its department and category?",
+          "expected": "dim_item",
+          "doc_type": "schema",
+          "rank": 1,
+          "top": [
+            "dim_item",
+            "agg_store_dept_daily",
+            "fact_sales",
+            "agg_state_cat_weekly"
+          ],
+          "ms": 24.2
+        },
+        {
+          "query": "Which state is each store located in?",
+          "expected": "dim_store",
+          "doc_type": "schema",
+          "rank": 1,
+          "top": [
+            "dim_store",
+            "agg_store_dept_daily",
+            "dim_item",
+            "agg_state_cat_weekly"
+          ],
+          "ms": 24.6
+        },
+        {
+          "query": "Where are the daily units and prices for each item?",
+          "expected": "fact_sales",
+          "doc_type": "schema",
+          "rank": 1,
+          "top": [
+            "fact_sales",
+            "agg_store_dept_daily",
+            "forecasts",
+            "dim_item"
+          ],
+          "ms": 25.2
+        },
+        {
+          "query": "Which table holds the predicted units for future days?",
+          "expected": "forecasts",
+          "doc_type": "schema",
+          "rank": 1,
+          "top": [
+            "forecasts",
+            "fact_sales",
+            "dim_calendar",
+            "agg_state_cat_weekly"
+          ],
+          "ms": 23.6
+        },
+        {
+          "query": "When was the Super Bowl played in 2014?",
+          "expected": "Event: SuperBowl",
+          "doc_type": "event",
+          "rank": 1,
+          "top": [
+            "Event: SuperBowl",
+            "Event: NBAFinalsStart",
+            "Event: NewYear",
+            "Event: StPatricksDay"
+          ],
+          "ms": 27.7
+        },
+        {
+          "query": "What dates was Thanksgiving?",
+          "expected": "Event: Thanksgiving",
+          "doc_type": "event",
+          "rank": 1,
+          "top": [
+            "Event: Thanksgiving",
+            "Event: Christmas",
+            "Event: IndependenceDay",
+            "Event: Easter"
+          ],
+          "ms": 23.2
+        },
+        {
+          "query": "When was Easter in 2015?",
+          "expected": "Event: Easter",
+          "doc_type": "event",
+          "rank": 1,
+          "top": [
+            "Event: Easter",
+            "Event: Christmas",
+            "Event: LentWeek2",
+            "Event: LentStart"
+          ],
+          "ms": 26.6
+        },
+        {
+          "query": "When does Ramadan begin each year?",
+          "expected": "Event: Ramadan starts",
+          "doc_type": "event",
+          "rank": 1,
+          "top": [
+            "Event: Ramadan starts",
+            "Event: Chanukah End",
+            "Event: Eid al-Fitr",
+            "Event: Easter"
+          ],
+          "ms": 25.6
+        },
+        {
+          "query": "Which days were the Fourth of July?",
+          "expected": "Event: IndependenceDay",
+          "doc_type": "event",
+          "rank": 1,
+          "top": [
+            "Event: IndependenceDay",
+            "Event: PresidentsDay",
+            "Event: MemorialDay",
+            "Event: Thanksgiving"
+          ],
+          "ms": 25.3
+        },
+        {
+          "query": "When was Labor Day in 2013?",
+          "expected": "Event: LaborDay",
+          "doc_type": "event",
+          "rank": 1,
+          "top": [
+            "Event: LaborDay",
+            "Event: PresidentsDay",
+            "Event: ColumbusDay",
+            "Event: Father's day"
+          ],
+          "ms": 26.5
+        },
+        {
+          "query": "What date was Mother's Day in 2016?",
+          "expected": "Event: Mother's day",
+          "doc_type": "event",
+          "rank": 1,
+          "top": [
+            "Event: Mother's day",
+            "Event: Father's day",
+            "Event: Thanksgiving",
+            "Event: NewYear"
+          ],
+          "ms": 35.5
+        },
+        {
+          "query": "When did the NBA Finals start in 2015?",
+          "expected": "Event: NBAFinalsStart",
+          "doc_type": "event",
+          "rank": 2,
+          "top": [
+            "Event: NBAFinalsEnd",
+            "Event: NBAFinalsStart",
+            "Event: SuperBowl",
+            "Event: Chanukah End"
+          ],
+          "ms": 32.7
+        },
+        {
+          "query": "Is Cinco de Mayo in the calendar?",
+          "expected": "Event: Cinco De Mayo",
+          "doc_type": "event",
+          "rank": 1,
+          "top": [
+            "Event: Cinco De Mayo",
+            "Event: StPatricksDay",
+            "Event: Easter",
+            "Event: NewYear"
+          ],
+          "ms": 26.1
+        },
+        {
+          "query": "How much FOODS revenue did store CA_3 make in 2015?",
+          "expected": "CA_3 FOODS 2015 summary",
+          "doc_type": "summary",
+          "rank": 1,
+          "top": [
+            "CA_3 FOODS 2015 summary",
+            "CA_3 FOODS 2016 summary",
+            "CA_3 FOODS 2014 summary",
+            "CA_4 FOODS 2015 summary"
+          ],
+          "ms": 29.6
+        },
+        {
+          "query": "How many hobby units did TX_2 sell in 2013?",
+          "expected": "TX_2 HOBBIES 2013 summary",
+          "doc_type": "summary",
+          "rank": 1,
+          "top": [
+            "TX_2 HOBBIES 2013 summary",
+            "TX_2 HOBBIES 2014 summary",
+            "TX_2 HOBBIES 2012 summary",
+            "TX_2 HOBBIES 2015 summary"
+          ],
+          "ms": 32.6
+        },
+        {
+          "query": "What were WI_1's household sales in 2016?",
+          "expected": "WI_1 HOUSEHOLD 2016 summary",
+          "doc_type": "summary",
+          "rank": 1,
+          "top": [
+            "WI_1 HOUSEHOLD 2016 summary",
+            "WI_2 HOUSEHOLD 2016 summary",
+            "WI_1 HOUSEHOLD 2015 summary",
+            "WI_3 HOUSEHOLD 2016 summary"
+          ],
+          "ms": 30.6
+        }
+      ]
+    }
+  }
+}

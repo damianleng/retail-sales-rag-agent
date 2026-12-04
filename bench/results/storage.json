@@ -1,0 +1,118 @@
+{
+  "runs_per_query": 3,
+  "pg_timeout_s": 60,
+  "pg_version": "16.15 (Debian 16.15-1.pgdg12+2)",
+  "duckdb_version": "2.0.1",
+  "fact_rows": 46881677,
+  "load_seconds": 30.8,
+  "index_seconds": 59.8,
+  "analyze_seconds": 6.3,
+  "sizes_bytes": {
+    "raw_csv": 325235772,
+    "parquet_fact_sales": 106060672,
+    "postgres_fact_table": 4365844480,
+    "postgres_fact_indexes": 1014497280
+  },
+  "queries": [
+    {
+      "query": "Total revenue, one year",
+      "sql": "SELECT ROUND(SUM(revenue)::numeric, 2) FROM {f} WHERE year = 2015",
+      "duckdb_first_s": 0.0347,
+      "duckdb_warm_s": 0.0163,
+      "postgres_first_s": 1.9315,
+      "postgres_warm_s": 1.707,
+      "same_answer": true,
+      "speedup": 104.7
+    },
+    {
+      "query": "Units by state, one year",
+      "sql": "SELECT state_id, SUM(units) FROM {f} WHERE year = 2014 GROUP BY state_id ORDER BY state_id",
+      "duckdb_first_s": 0.0301,
+      "duckdb_warm_s": 0.016,
+      "postgres_first_s": 1.6705,
+      "postgres_warm_s": 1.7044,
+      "same_answer": true,
+      "speedup": 106.5
+    },
+    {
+      "query": "One store, one day (point lookup)",
+      "sql": "SELECT SUM(units) FROM {f} WHERE store_id = 'TX_2' AND date = DATE '2015-07-04'",
+      "duckdb_first_s": 0.0207,
+      "duckdb_warm_s": 0.0145,
+      "postgres_first_s": 0.0253,
+      "postgres_warm_s": 0.001,
+      "same_answer": true,
+      "speedup": 0.069
+    },
+    {
+      "query": "One item's daily history in one store",
+      "sql": "SELECT COUNT(*), SUM(units) FROM {f} WHERE item_id = 'FOODS_3_090' AND store_id = 'CA_3'",
+      "duckdb_first_s": 0.0114,
+      "duckdb_warm_s": 0.0095,
+      "postgres_first_s": 0.0111,
+      "postgres_warm_s": 0.0004,
+      "same_answer": true,
+      "speedup": 0.042
+    },
+    {
+      "query": "Monthly revenue per store, one year",
+      "sql": "SELECT store_id, EXTRACT(MONTH FROM date) AS m, ROUND(SUM(revenue)::numeric, 2) FROM {f} WHERE year = 2015 GROUP BY 1, 2 ORDER BY 1, 2",
+      "duckdb_first_s": 0.0614,
+      "duckdb_warm_s": 0.0574,
+      "postgres_first_s": 3.1531,
+      "postgres_warm_s": 2.0452,
+      "same_answer": true,
+      "speedup": 35.6
+    },
+    {
+      "query": "Top 5 departments in a state (join)",
+      "sql": "SELECT i.dept_id, ROUND(SUM(f.revenue)::numeric, 2) AS r FROM {f} f JOIN {i} i USING (item_id) WHERE f.state_id = 'CA' AND f.year = 2015 GROUP BY 1 ORDER BY r DESC LIMIT 5",
+      "duckdb_first_s": 0.0664,
+      "duckdb_warm_s": 0.0418,
+      "postgres_first_s": 2.386,
+      "postgres_warm_s": 2.1065,
+      "same_answer": true,
+      "speedup": 50.4
+    },
+    {
+      "query": "Weekly category units in a state (join)",
+      "sql": "SELECT c.wm_yr_wk, SUM(f.units) FROM {f} f JOIN {i} i USING (item_id) JOIN {c} c USING (date) WHERE f.state_id = 'WI' AND i.cat_id = 'HOBBIES' AND f.year = 2016 GROUP BY 1 ORDER BY 1",
+      "duckdb_first_s": 0.0296,
+      "duckdb_warm_s": 0.0133,
+      "postgres_first_s": 1.8725,
+      "postgres_warm_s": 1.9217,
+      "same_answer": true,
+      "speedup": 144.5
+    },
+    {
+      "query": "SNAP lift, whole history (two-level aggregate)",
+      "sql": "WITH d AS (SELECT f.date, SUM(f.units) AS u, MAX(c.snap_wi) AS snap FROM {f} f JOIN {i} i USING (item_id) JOIN {c} c USING (date) WHERE f.state_id = 'WI' AND i.cat_id = 'FOODS' GROUP BY f.date) SELECT ROUND(((AVG(u) FILTER (WHERE snap = 1) - AVG(u) FILTER (WHERE snap = 0)) / AVG(u) FILTER (WHERE snap = 0) * 100)::numeric, 2) FROM d",
+      "duckdb_first_s": 0.0659,
+      "duckdb_warm_s": 0.0436,
+      "postgres_first_s": 2.2118,
+      "postgres_warm_s": 2.1861,
+      "same_answer": true,
+      "speedup": 50.1
+    },
+    {
+      "query": "Largest single item-day sale, one year (sort)",
+      "sql": "SELECT item_id, store_id, date, units FROM {f} WHERE year = 2015 ORDER BY units DESC, item_id, store_id LIMIT 1",
+      "duckdb_first_s": 0.0659,
+      "duckdb_warm_s": 0.0382,
+      "postgres_first_s": 1.9739,
+      "postgres_warm_s": 1.9264,
+      "same_answer": true,
+      "speedup": 50.4
+    },
+    {
+      "query": "Items with zero sales in a month at one store",
+      "sql": "SELECT COUNT(*) FROM (SELECT item_id FROM {f} WHERE store_id = 'WI_3' AND date BETWEEN DATE '2016-04-01' AND DATE '2016-04-30' GROUP BY item_id HAVING SUM(units) = 0) z",
+      "duckdb_first_s": 0.0432,
+      "duckdb_warm_s": 0.0084,
+      "postgres_first_s": 0.0643,
+      "postgres_warm_s": 0.0248,
+      "same_answer": true,
+      "speedup": 3.0
+    }
+  ]
+}

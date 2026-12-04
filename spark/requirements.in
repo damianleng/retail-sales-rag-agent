@@ -1,0 +1,5 @@
+# Spark jobs: ETL, features, MLlib training.
+pyspark==4.3.0
+mlflow-skinny==3.18.0   # MLflow client only (the server runs in the mlflow service)
+hyperopt==0.3.0         # TPE tuning of the best model
+pandas==2.3.3           # needed to log Spark models to MLflow; PySpark 4.3 does not fully support pandas 3

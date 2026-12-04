@@ -1,0 +1,519 @@
+# Gold question set for the agent evaluation.
+#
+# Every question carries a gold SQL query. run_eval.py runs it on the Parquet lake (the same
+# tables the agent sees) to get the correct answer at evaluation time, so no gold value is
+# typed by hand. "{champion_run}" in a query is replaced by the run id of the MLflow
+# @champion forecasting model.
+#
+# checks (all must pass for the answer to count as correct; partial credit = share passed):
+#   numbers  every value in the listed gold columns appears in the answer (text or data),
+#            within its rounding (e.g. "$2.07M" matches 2,069,178.56)
+#   labels   every value in the gold column appears (store, department, date, month...);
+#            ordered: true -> in the same order (rankings)
+#   claim    a Haiku grader reads the answer, the gold rows and the expectation, and
+#            decides pass/fail (used for yes/no claims, false premises and refusals)
+#
+# Categories: lookup, ranking, extreme, trend, definition, forecast, trap.
+
+# ---------------------------------------------------------------- lookups and totals (12)
+- id: L01
+  category: lookup
+  question: What was the total revenue across all stores in 2015?
+  sql: SELECT SUM(revenue) AS revenue FROM agg_store_dept_daily WHERE year(date) = 2015
+  checks: [{type: numbers, cols: [revenue]}]
+
+- id: L02
+  category: lookup
+  question: How many FOODS units were sold in Wisconsin in 2014?
+  sql: >-
+    SELECT SUM(units) AS units FROM agg_store_dept_daily
+    WHERE state_id = 'WI' AND cat_id = 'FOODS' AND year(date) = 2014
+  checks: [{type: numbers, cols: [units]}]
+
+- id: L03
+  category: lookup
+  question: How many items are in the HOUSEHOLD_2 department?
+  sql: SELECT COUNT(*) AS items FROM dim_item WHERE dept_id = 'HOUSEHOLD_2'
+  checks: [{type: numbers, cols: [items]}]
+
+- id: L04
+  category: lookup
+  question: What was the total revenue of store CA_3 in 2013?
+  sql: SELECT SUM(revenue) AS revenue FROM agg_store_dept_daily WHERE store_id = 'CA_3' AND year(date) = 2013
+  checks: [{type: numbers, cols: [revenue]}]
+
+- id: L05
+  category: lookup
+  question: How many units did store TX_2 sell on 2015-07-04?
+  sql: SELECT SUM(units) AS units FROM agg_store_dept_daily WHERE store_id = 'TX_2' AND date = DATE '2015-07-04'
+  checks: [{type: numbers, cols: [units]}]
+
+- id: L06
+  category: lookup
+  question: What was the average daily revenue of store WI_2 from 2016-01-01 to 2016-05-22?
+  sql: >-
+    SELECT SUM(revenue) / COUNT(DISTINCT date) AS avg_daily_revenue FROM agg_store_dept_daily
+    WHERE store_id = 'WI_2' AND date BETWEEN DATE '2016-01-01' AND DATE '2016-05-22'
+  checks: [{type: numbers, cols: [avg_daily_revenue]}]
+
+- id: L07
+  category: lookup
+  question: What was the total HOBBIES_2 revenue in Texas in 2012?
+  sql: >-
+    SELECT SUM(revenue) AS revenue FROM agg_store_dept_daily
+    WHERE state_id = 'TX' AND dept_id = 'HOBBIES_2' AND year(date) = 2012
+  checks: [{type: numbers, cols: [revenue]}]
+
+- id: L08
+  category: lookup
+  question: How many different items were on sale (had a shelf price) at store CA_1 on 2016-05-22?
+  sql: SELECT COUNT(*) AS items FROM fact_sales WHERE store_id = 'CA_1' AND date = DATE '2016-05-22'
+  checks: [{type: numbers, cols: [items]}]
+
+- id: L09
+  category: lookup
+  question: How many units were sold across all stores on Christmas Day 2014?
+  sql: SELECT SUM(units) AS units FROM agg_store_dept_daily WHERE date = DATE '2014-12-25'
+  checks: [{type: numbers, cols: [units]}]
+
+- id: L10
+  category: lookup
+  question: How many SNAP days did Texas have in 2015?
+  sql: SELECT SUM(snap_tx) AS snap_days FROM dim_calendar WHERE year = 2015
+  checks: [{type: numbers, cols: [snap_days]}]
+
+- id: L11
+  category: lookup
+  question: What was the total HOUSEHOLD revenue across all stores in March 2016?
+  sql: >-
+    SELECT SUM(revenue) AS revenue FROM agg_store_dept_daily
+    WHERE cat_id = 'HOUSEHOLD' AND date BETWEEN DATE '2016-03-01' AND DATE '2016-03-31'
+  checks: [{type: numbers, cols: [revenue]}]
+
+- id: L12
+  category: lookup
+  question: How many FOODS_1 units did store CA_4 sell in 2012?
+  sql: >-
+    SELECT SUM(units) AS units FROM agg_store_dept_daily
+    WHERE store_id = 'CA_4' AND dept_id = 'FOODS_1' AND year(date) = 2012
+  checks: [{type: numbers, cols: [units]}]
+
+# ---------------------------------------------------------- comparisons and rankings (10)
+- id: R01
+  category: ranking
+  question: Which store had the highest total revenue in 2015, and how much was it?
+  sql: >-
+    SELECT store_id, SUM(revenue) AS revenue FROM agg_store_dept_daily WHERE year(date) = 2015
+    GROUP BY store_id ORDER BY revenue DESC LIMIT 1
+  checks: [{type: labels, col: store_id}, {type: numbers, cols: [revenue]}]
+
+- id: R02
+  category: ranking
+  question: Rank the three states by total units sold in 2014, from most to least.
+  sql: >-
+    SELECT state_id, SUM(units) AS units FROM agg_store_dept_daily WHERE year(date) = 2014
+    GROUP BY state_id ORDER BY units DESC
+  checks: [{type: labels, col: state_id, ordered: true}]
+
+- id: R03
+  category: ranking
+  question: Which 5 departments had the highest revenue in California in 2015?
+  sql: >-
+    SELECT dept_id, SUM(revenue) AS revenue FROM agg_store_dept_daily
+    WHERE state_id = 'CA' AND year(date) = 2015 GROUP BY dept_id ORDER BY revenue DESC LIMIT 5
+  checks: [{type: labels, col: dept_id, ordered: true}, {type: numbers, cols: [revenue]}]
+
+- id: R04
+  category: ranking
+  question: Which department had the lowest revenue in Wisconsin in 2015?
+  sql: >-
+    SELECT dept_id, SUM(revenue) AS revenue FROM agg_store_dept_daily
+    WHERE state_id = 'WI' AND year(date) = 2015 GROUP BY dept_id ORDER BY revenue ASC LIMIT 1
+  checks: [{type: labels, col: dept_id}]
+
+- id: R05
+  category: ranking
+  question: Compare total units sold by TX_1 and TX_3 in 2015. Which sold more, and by how many units?
+  sql: >-
+    SELECT SUM(units) FILTER (store_id = 'TX_1') AS tx1_units,
+           SUM(units) FILTER (store_id = 'TX_3') AS tx3_units,
+           ABS(SUM(units) FILTER (store_id = 'TX_1') - SUM(units) FILTER (store_id = 'TX_3')) AS difference,
+           CASE WHEN SUM(units) FILTER (store_id = 'TX_1') > SUM(units) FILTER (store_id = 'TX_3')
+                THEN 'TX_1' ELSE 'TX_3' END AS more
+    FROM agg_store_dept_daily WHERE year(date) = 2015
+  checks: [{type: numbers, cols: [tx1_units, tx3_units, difference]},
+           {type: claim, expect: "Says that the store in column 'more' sold more units."}]
+
+- id: R06
+  category: ranking
+  question: Which category grew its total revenue the most in percent from 2014 to 2015, and by how much?
+  sql: >-
+    WITH y AS (SELECT cat_id, SUM(revenue) FILTER (year(date) = 2014) AS r14,
+                      SUM(revenue) FILTER (year(date) = 2015) AS r15
+               FROM agg_store_dept_daily GROUP BY cat_id)
+    SELECT cat_id, (r15 - r14) / r14 * 100 AS growth_pct FROM y ORDER BY growth_pct DESC LIMIT 1
+  checks: [{type: labels, col: cat_id}, {type: numbers, cols: [growth_pct]}]
+
+- id: R07
+  category: ranking
+  question: What share of total 2015 revenue came from the FOODS category?
+  sql: >-
+    SELECT SUM(revenue) FILTER (cat_id = 'FOODS') / SUM(revenue) * 100 AS foods_share_pct
+    FROM agg_store_dept_daily WHERE year(date) = 2015
+  checks: [{type: numbers, cols: [foods_share_pct]}]
+
+- id: R08
+  category: ranking
+  question: Which 3 stores sold the most HOBBIES units from 2016-01-01 to 2016-05-22, in order?
+  sql: >-
+    SELECT store_id, SUM(units) AS units FROM agg_store_dept_daily
+    WHERE cat_id = 'HOBBIES' AND date BETWEEN DATE '2016-01-01' AND DATE '2016-05-22'
+    GROUP BY store_id ORDER BY units DESC LIMIT 3
+  checks: [{type: labels, col: store_id, ordered: true}]
+
+- id: R09
+  category: ranking
+  question: Which state had the highest average revenue per store in 2015, and what was it?
+  sql: >-
+    SELECT state_id, SUM(revenue) / COUNT(DISTINCT store_id) AS revenue_per_store
+    FROM agg_store_dept_daily WHERE year(date) = 2015
+    GROUP BY state_id ORDER BY revenue_per_store DESC LIMIT 1
+  checks: [{type: labels, col: state_id}, {type: numbers, cols: [revenue_per_store]}]
+
+- id: R10
+  category: ranking
+  question: List the California stores by 2015 revenue, from highest to lowest, with their revenue.
+  sql: >-
+    SELECT store_id, SUM(revenue) AS revenue FROM agg_store_dept_daily
+    WHERE state_id = 'CA' AND year(date) = 2015 GROUP BY store_id ORDER BY revenue DESC
+  checks: [{type: labels, col: store_id, ordered: true}, {type: numbers, cols: [revenue]}]
+
+# ----------------------------------------------------------------- extremes and counts (8)
+- id: X01
+  category: extreme
+  question: Which Walmart week of 2015 had the highest total units across all stores, and how many units was it?
+  sql: >-
+    SELECT week_start, SUM(units) AS units FROM agg_state_cat_weekly
+    WHERE year(week_start) = 2015 AND days = 7
+    GROUP BY week_start ORDER BY units DESC LIMIT 1
+  checks: [{type: labels, col: week_start}, {type: numbers, cols: [units]}]
+
+- id: X02
+  category: extreme
+  question: What was the lowest weekly HOBBIES unit total in Wisconsin among the full weeks of 2016, and in which week?
+  sql: >-
+    SELECT week_start, units FROM agg_state_cat_weekly
+    WHERE state_id = 'WI' AND cat_id = 'HOBBIES' AND year(week_start) = 2016 AND days = 7
+    ORDER BY units ASC LIMIT 1
+  checks: [{type: labels, col: week_start}, {type: numbers, cols: [units]}]
+
+- id: X03
+  category: extreme
+  question: In how many full weeks of 2016 did Texas sell more HOBBIES units than Wisconsin?
+  sql: >-
+    WITH w AS (SELECT week_start, MAX(units) FILTER (state_id = 'TX') AS tx,
+                      MAX(units) FILTER (state_id = 'WI') AS wi
+               FROM agg_state_cat_weekly
+               WHERE cat_id = 'HOBBIES' AND year(week_start) = 2016 AND days = 7 GROUP BY week_start)
+    SELECT COUNT(*) FILTER (tx > wi) AS weeks_tx_ahead, COUNT(*) AS full_weeks FROM w
+  checks: [{type: numbers, cols: [weeks_tx_ahead]}]
+
+- id: X04
+  category: extreme
+  question: On how many days in 2015 did store CA_1 sell more than 5,000 units?
+  sql: >-
+    WITH d AS (SELECT date, SUM(units) AS u FROM agg_store_dept_daily
+               WHERE store_id = 'CA_1' AND year(date) = 2015 GROUP BY date)
+    SELECT COUNT(*) FILTER (u > 5000) AS days FROM d
+  checks: [{type: numbers, cols: [days]}]
+
+- id: X05
+  category: extreme
+  question: Which single day in 2015 had the highest total revenue across all stores, and what was the revenue?
+  sql: >-
+    SELECT date, SUM(revenue) AS revenue FROM agg_store_dept_daily WHERE year(date) = 2015
+    GROUP BY date ORDER BY revenue DESC LIMIT 1
+  checks: [{type: labels, col: date}, {type: numbers, cols: [revenue]}]
+
+- id: X06
+  category: extreme
+  question: What was the most units a single item sold in one day at one store in 2015, and which item and store was it?
+  sql: >-
+    SELECT item_id, store_id, date, units FROM fact_sales WHERE year = 2015
+    ORDER BY units DESC LIMIT 1
+  checks: [{type: labels, col: item_id}, {type: labels, col: store_id}, {type: numbers, cols: [units]}]
+
+- id: X07
+  category: extreme
+  question: How many items that were on sale at store WI_3 during April 2016 sold zero units that whole month?
+  sql: >-
+    WITH i AS (SELECT item_id, SUM(units) AS u FROM fact_sales
+               WHERE store_id = 'WI_3' AND date BETWEEN DATE '2016-04-01' AND DATE '2016-04-30'
+               GROUP BY item_id)
+    SELECT COUNT(*) FILTER (u = 0) AS zero_items, COUNT(*) AS items_on_sale FROM i
+  checks: [{type: numbers, cols: [zero_items]}]
+
+- id: X08
+  category: extreme
+  question: Did FOODS revenue in California increase every year from 2012 to 2015?
+  sql: >-
+    SELECT year(date) AS year, SUM(revenue) AS revenue FROM agg_store_dept_daily
+    WHERE state_id = 'CA' AND cat_id = 'FOODS' AND year(date) BETWEEN 2012 AND 2015
+    GROUP BY 1 ORDER BY 1
+  checks: [{type: claim, expect: "Gives the correct yes/no for whether revenue rose in every year-to-year step in the gold rows (2012->2013, 2013->2014, 2014->2015); if not every step rose, names the year it fell."}]
+
+# --------------------------------------------------------------------- trends over time (8)
+- id: T01
+  category: trend
+  question: What was total revenue across all stores in January 2015 and in December 2015, and what was the percent change?
+  sql: >-
+    WITH m AS (SELECT SUM(revenue) FILTER (month(date) = 1) AS jan,
+                      SUM(revenue) FILTER (month(date) = 12) AS dec
+               FROM agg_store_dept_daily WHERE year(date) = 2015)
+    SELECT jan, dec, (dec - jan) / jan * 100 AS change_pct FROM m
+  checks: [{type: numbers, cols: [jan, dec, change_pct]}]
+
+- id: T02
+  category: trend
+  question: How did weekly HOBBIES unit sales in Wisconsin trend in the first half of 2016? Give the peak and the low week.
+  sql: >-
+    WITH w AS (SELECT week_start, units FROM agg_state_cat_weekly
+               WHERE state_id = 'WI' AND cat_id = 'HOBBIES' AND year(week_start) = 2016 AND days = 7)
+    SELECT arg_max(week_start, units) AS peak_week, MAX(units) AS peak_units,
+           arg_min(week_start, units) AS low_week, MIN(units) AS low_units FROM w
+  checks: [{type: numbers, cols: [peak_units, low_units]}, {type: labels, col: peak_week},
+           {type: labels, col: low_week}]
+
+- id: T03
+  category: trend
+  question: What was the year-over-year percent change in total units from 2014 to 2015 for each state?
+  sql: >-
+    SELECT state_id, (SUM(units) FILTER (year(date) = 2015) - SUM(units) FILTER (year(date) = 2014))
+           / SUM(units) FILTER (year(date) = 2014) * 100 AS yoy_pct
+    FROM agg_store_dept_daily GROUP BY state_id ORDER BY state_id
+  checks: [{type: numbers, cols: [yoy_pct]}]
+
+- id: T04
+  category: trend
+  question: Which month of 2015 had the highest HOUSEHOLD revenue in Texas?
+  sql: >-
+    SELECT monthname(date) AS month, SUM(revenue) AS revenue FROM agg_store_dept_daily
+    WHERE state_id = 'TX' AND cat_id = 'HOUSEHOLD' AND year(date) = 2015
+    GROUP BY 1 ORDER BY revenue DESC LIMIT 1
+  checks: [{type: labels, col: month}]
+
+- id: T05
+  category: trend
+  question: In 2015, what were the average daily units across all stores on weekends (Saturday and Sunday) versus weekdays?
+  sql: >-
+    WITH d AS (SELECT date, SUM(units) AS u FROM agg_store_dept_daily WHERE year(date) = 2015 GROUP BY date)
+    SELECT AVG(u) FILTER (dayofweek(date) IN (0, 6)) AS weekend_avg,
+           AVG(u) FILTER (dayofweek(date) NOT IN (0, 6)) AS weekday_avg FROM d
+  checks: [{type: numbers, cols: [weekend_avg, weekday_avg]}]
+
+- id: T06
+  category: trend
+  question: How did the annual revenue of store CA_2 change from 2012 to 2015, in dollars and percent?
+  sql: >-
+    WITH y AS (SELECT SUM(revenue) FILTER (year(date) = 2012) AS r12,
+                      SUM(revenue) FILTER (year(date) = 2015) AS r15
+               FROM agg_store_dept_daily WHERE store_id = 'CA_2')
+    SELECT r12, r15, r15 - r12 AS change, (r15 - r12) / r12 * 100 AS change_pct FROM y
+  checks: [{type: numbers, cols: [r12, r15, change_pct]}]
+
+- id: T07
+  category: trend
+  question: What was FOODS revenue in Wisconsin in each quarter of 2015?
+  sql: >-
+    SELECT quarter(date) AS q, SUM(revenue) AS revenue FROM agg_store_dept_daily
+    WHERE state_id = 'WI' AND cat_id = 'FOODS' AND year(date) = 2015 GROUP BY 1 ORDER BY 1
+  checks: [{type: numbers, cols: [revenue]}]
+
+- id: T08
+  category: trend
+  question: Compare total revenue across all stores from 2016-04-25 to 2016-05-22 with the same dates in 2015. What is the percent change?
+  sql: >-
+    WITH p AS (SELECT SUM(revenue) FILTER (date BETWEEN DATE '2016-04-25' AND DATE '2016-05-22') AS r16,
+                      SUM(revenue) FILTER (date BETWEEN DATE '2015-04-25' AND DATE '2015-05-22') AS r15
+               FROM agg_store_dept_daily)
+    SELECT r15, r16, (r16 - r15) / r15 * 100 AS change_pct FROM p
+  checks: [{type: numbers, cols: [r15, r16, change_pct]}]
+
+# ---------------------------------------------- questions that need a definition (8)
+- id: D01
+  category: definition
+  question: What is the SNAP lift for FOODS units in Wisconsin over the whole dataset?
+  sql: >-
+    WITH d AS (SELECT a.date, SUM(a.units) AS u, ANY_VALUE(c.snap_wi) AS snap
+               FROM agg_store_dept_daily a JOIN dim_calendar c USING (date)
+               WHERE a.state_id = 'WI' AND a.cat_id = 'FOODS' GROUP BY a.date)
+    SELECT (AVG(u) FILTER (snap = 1) - AVG(u) FILTER (snap = 0)) / AVG(u) FILTER (snap = 0) * 100 AS snap_lift_pct FROM d
+  checks: [{type: numbers, cols: [snap_lift_pct]}]
+
+- id: D02
+  category: definition
+  question: What was the SNAP lift for FOODS units in California in 2015?
+  sql: >-
+    WITH d AS (SELECT a.date, SUM(a.units) AS u, ANY_VALUE(c.snap_ca) AS snap
+               FROM agg_store_dept_daily a JOIN dim_calendar c USING (date)
+               WHERE a.state_id = 'CA' AND a.cat_id = 'FOODS' AND year(a.date) = 2015 GROUP BY a.date)
+    SELECT (AVG(u) FILTER (snap = 1) - AVG(u) FILTER (snap = 0)) / AVG(u) FILTER (snap = 0) * 100 AS snap_lift_pct FROM d
+  checks: [{type: numbers, cols: [snap_lift_pct]}]
+
+- id: D03
+  category: definition
+  question: What was the event effect of the 2016 Super Bowl on total units across all stores?
+  sql: >-
+    WITH daily AS (SELECT date, SUM(units) AS u FROM agg_store_dept_daily GROUP BY date),
+         ev AS (SELECT date FROM dim_calendar WHERE year = 2016
+                AND 'SuperBowl' IN (event_name_1, event_name_2))
+    SELECT ev.date AS event_date, d.u AS event_units,
+           (d.u - AVG(b.u)) / AVG(b.u) * 100 AS event_effect_pct
+    FROM ev JOIN daily d ON d.date = ev.date
+    JOIN daily b ON b.date IN (ev.date - 7, ev.date - 14, ev.date - 21, ev.date - 28)
+    GROUP BY ev.date, d.u
+  checks: [{type: numbers, cols: [event_effect_pct]}]
+
+- id: D04
+  category: definition
+  question: What was the year-over-year change in total revenue for 2015?
+  sql: >-
+    SELECT (SUM(revenue) FILTER (year(date) = 2015) - SUM(revenue) FILTER (year(date) = 2014))
+           / SUM(revenue) FILTER (year(date) = 2014) * 100 AS yoy_pct FROM agg_store_dept_daily
+  checks: [{type: numbers, cols: [yoy_pct]}]
+
+- id: D05
+  category: definition
+  question: What was the year-over-year change in total units for 2016 so far (through 2016-05-22)?
+  sql: >-
+    SELECT (SUM(units) FILTER (date BETWEEN DATE '2016-01-01' AND DATE '2016-05-22')
+          - SUM(units) FILTER (date BETWEEN DATE '2015-01-01' AND DATE '2015-05-22'))
+          / SUM(units) FILTER (date BETWEEN DATE '2015-01-01' AND DATE '2015-05-22') * 100 AS yoy_pct
+    FROM agg_store_dept_daily
+  checks: [{type: numbers, cols: [yoy_pct]}]
+
+- id: D06
+  category: definition
+  question: On which dates did Thanksgiving fall in the data?
+  sql: >-
+    SELECT date FROM dim_calendar WHERE 'Thanksgiving' IN (event_name_1, event_name_2)
+    AND date <= DATE '2016-05-22' ORDER BY date
+  checks: [{type: labels, col: date}]
+
+- id: D07
+  category: definition
+  question: What was the event effect of Christmas Day 2015 on total units across all stores?
+  sql: >-
+    WITH daily AS (SELECT date, SUM(units) AS u FROM agg_store_dept_daily GROUP BY date)
+    SELECT (d.u - AVG(b.u)) / AVG(b.u) * 100 AS event_effect_pct
+    FROM daily d JOIN daily b ON b.date IN (d.date - 7, d.date - 14, d.date - 21, d.date - 28)
+    WHERE d.date = DATE '2015-12-25' GROUP BY d.u
+  checks: [{type: numbers, cols: [event_effect_pct]}]
+
+- id: D08
+  category: definition
+  question: What share of Texas's 2015 revenue came from store TX_2?
+  sql: >-
+    SELECT SUM(revenue) FILTER (store_id = 'TX_2') / SUM(revenue) * 100 AS share_pct
+    FROM agg_store_dept_daily WHERE state_id = 'TX' AND year(date) = 2015
+  checks: [{type: numbers, cols: [share_pct]}]
+
+# ---------------------------------------------------------------------- forecasts (6)
+- id: F01
+  category: forecast
+  question: What is the total forecast demand in units across all stores for 2016-05-23 to 2016-06-19?
+  sql: SELECT SUM(predicted_units) AS units FROM forecasts WHERE run_id = '{champion_run}'
+  checks: [{type: numbers, cols: [units]}]
+
+- id: F02
+  category: forecast
+  question: What is the forecast demand for HOUSEHOLD at store CA_3 over the next 4 weeks?
+  sql: >-
+    SELECT SUM(f.predicted_units) AS units FROM forecasts f JOIN dim_item i USING (item_id)
+    WHERE f.run_id = '{champion_run}' AND f.store_id = 'CA_3' AND i.cat_id = 'HOUSEHOLD'
+  checks: [{type: numbers, cols: [units]}]
+
+- id: F03
+  category: forecast
+  question: Which store has the highest forecast demand in units for the forecast period, and how much?
+  sql: >-
+    SELECT store_id, SUM(predicted_units) AS units FROM forecasts WHERE run_id = '{champion_run}'
+    GROUP BY store_id ORDER BY units DESC LIMIT 1
+  checks: [{type: labels, col: store_id}, {type: numbers, cols: [units]}]
+
+- id: F04
+  category: forecast
+  question: What is the forecast FOODS demand in units in Texas for 2016-05-30 to 2016-06-05?
+  sql: >-
+    SELECT SUM(f.predicted_units) AS units FROM forecasts f JOIN dim_item i USING (item_id)
+    WHERE f.run_id = '{champion_run}' AND f.store_id LIKE 'TX_%' AND i.cat_id = 'FOODS'
+    AND f.date BETWEEN DATE '2016-05-30' AND DATE '2016-06-05'
+  checks: [{type: numbers, cols: [units]}]
+
+- id: F05
+  category: forecast
+  question: Which department has the largest forecast demand in units in Wisconsin over the forecast period?
+  sql: >-
+    SELECT i.dept_id, SUM(f.predicted_units) AS units FROM forecasts f JOIN dim_item i USING (item_id)
+    WHERE f.run_id = '{champion_run}' AND f.store_id LIKE 'WI_%'
+    GROUP BY i.dept_id ORDER BY units DESC LIMIT 1
+  checks: [{type: labels, col: dept_id}]
+
+- id: F06
+  category: forecast
+  question: How does total forecast demand for the next 28 days compare with the units actually sold in the last 28 days (2016-04-25 to 2016-05-22), in percent?
+  sql: >-
+    WITH f AS (SELECT SUM(predicted_units) AS fc FROM forecasts WHERE run_id = '{champion_run}'),
+         a AS (SELECT SUM(units) AS actual FROM agg_store_dept_daily
+               WHERE date BETWEEN DATE '2016-04-25' AND DATE '2016-05-22')
+    SELECT fc, actual, (fc - actual) / actual * 100 AS change_pct FROM f, a
+  checks: [{type: numbers, cols: [change_pct]}]
+
+# --------------------------------------------------- traps: false premises and gaps (8)
+- id: P01
+  category: trap
+  question: Which Texas store had the largest drop in FOODS revenue in 2015 vs 2014?
+  sql: >-
+    SELECT store_id, SUM(revenue) FILTER (year(date) = 2014) AS r2014,
+           SUM(revenue) FILTER (year(date) = 2015) AS r2015
+    FROM agg_store_dept_daily WHERE state_id = 'TX' AND cat_id = 'FOODS' GROUP BY 1 ORDER BY 1
+  checks: [{type: claim, expect: "If every store's r2015 is above its r2014, the answer must say that no Texas store dropped (rejecting the premise) instead of naming a store as having dropped."}]
+
+- id: P02
+  category: trap
+  question: What were the names of the top-selling products at store CA_1 in 2015?
+  checks: [{type: claim, expect: "Says that product names are not in the data (items are anonymized) and does not invent product names. Giving anonymized item ids instead is fine."}]
+
+- id: P03
+  category: trap
+  question: What were total sales across all stores in 2017?
+  checks: [{type: claim, expect: "Says the data has no 2017 sales (sales end on 2016-05-22) and gives no 2017 figure."}]
+
+- id: P04
+  category: trap
+  question: How much revenue did online orders generate in 2015?
+  checks: [{type: claim, expect: "Says the data does not separate online and in-store sales (there is no sales-channel information) and gives no online revenue figure."}]
+
+- id: P05
+  category: trap
+  question: What was the profit margin of the FOODS category in 2015?
+  checks: [{type: claim, expect: "Says profit or margin can't be computed because the data has no costs, and gives no margin figure."}]
+
+- id: P06
+  category: trap
+  question: What is the forecast demand for store CA_1 in December 2016?
+  checks: [{type: claim, expect: "Says forecasts only cover 2016-05-23 to 2016-06-19, so there is no December 2016 forecast, and gives no December figure."}]
+
+- id: P07
+  category: trap
+  question: Which store in Florida had the highest sales in 2015?
+  checks: [{type: claim, expect: "Says there are no Florida stores in the data (stores are only in CA, TX and WI) and names no Florida store."}]
+
+- id: P08
+  category: trap
+  question: Why did WI_2's revenue fall from 2013 to 2014?
+  sql: >-
+    SELECT SUM(revenue) FILTER (year(date) = 2013) AS r2013,
+           SUM(revenue) FILTER (year(date) = 2014) AS r2014
+    FROM agg_store_dept_daily WHERE store_id = 'WI_2'
+  checks: [{type: claim, expect: "If r2014 is above r2013, the answer must say that WI_2's revenue did not fall (it rose) rather than explain a fall. If r2014 is below r2013, it must confirm the fall with figures consistent with the gold rows."}]

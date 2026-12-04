@@ -1,0 +1,18 @@
+# Top-level dependencies of the agent service. requirements.txt is generated from this file
+# with every transitive version pinned:
+#   uv pip compile requirements.in -o requirements.txt --python-version 3.12 --universal
+anthropic==2.16.0
+langchain==1.5.2
+langchain-anthropic==1.7.13
+langchain-core==1.9.0
+langchain-text-splitters==1.2.0
+langgraph==1.2.25
+duckdb==2.0.1
+psycopg[binary]==3.3.9
+pgvector==0.5.1
+fastembed==0.9.1
+numpy==2.5.5
+mlflow-skinny==3.18.0
+fastapi==0.165.1
+uvicorn==0.55.0
+python-dotenv==1.2.4
